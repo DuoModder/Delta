@@ -1,0 +1,89 @@
+# Fork-only helper (DuoModder/Delta). Builds an unsigned .ipa for SideStore.
+# Nothing here is meant to run on rileytestut/Delta.
+name: Delta Steam IPA
+
+on:
+  push:
+    branches:
+      - steam-controller
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: delta-steam-ipa-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ipa:
+    name: Unsigned Delta.app
+    if: github.repository == 'DuoModder/Delta'
+    runs-on: xcode-27
+    timeout-minutes: 180
+    steps:
+      - name: Use HTTPS for GitHub submodules
+        run: 'git config --global url.https://github.com/.insteadOf git@github.com:'
+
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+          lfs: true
+
+      - name: Select Xcode
+        run: |
+          echo "Installed Xcodes:"
+          ls -d /Applications/Xcode*.app
+          if [ -d /Applications/Xcode_27.2.app ]; then
+            sudo xcode-select -switch /Applications/Xcode_27.2.app
+          elif [ -d /Applications/Xcode.app ]; then
+            sudo xcode-select -switch /Applications/Xcode.app
+          fi
+          xcode-select -p
+          xcodebuild -version
+
+      - name: Finish submodules and Git LFS
+        run: |
+          git lfs install --local
+          git submodule sync --recursive
+          git submodule update --init --recursive
+          git submodule foreach --recursive 'git checkout --detach HEAD'
+          git lfs pull
+
+      - name: Build unsigned Delta.app
+        env:
+          CODE_SIGNING_ALLOWED: "NO"
+          CODE_SIGNING_REQUIRED: "NO"
+          CODE_SIGN_IDENTITY: ""
+        run: |
+          xcodebuild \
+            -workspace Delta.xcworkspace \
+            -scheme Delta \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath "$RUNNER_TEMP/DerivedData" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            DEVELOPMENT_TEAM="" \
+            build
+
+      - name: Package Payload/Delta.app
+        run: |
+          APP_PATH=$(find "$RUNNER_TEMP/DerivedData/Build/Products" -type d -name 'Delta.app' | head -1)
+          if [ -z "$APP_PATH" ]; then
+            echo "Delta.app was not produced"
+            find "$RUNNER_TEMP/DerivedData/Build/Products" -maxdepth 3 -type d || true
+            exit 1
+          fi
+          rm -rf Payload
+          mkdir -p Payload
+          cp -R "$APP_PATH" Payload/Delta.app
+          zip -qr Delta-Steam.ipa Payload
+          ls -lh Delta-Steam.ipa
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Delta-Steam
+          path: Delta-Steam.ipa
+          if-no-files-found: error
