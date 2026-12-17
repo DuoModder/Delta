@@ -31,7 +31,16 @@ jobs:
           lfs: true
 
       - name: Select Xcode
-        run: sudo xcode-select -switch /Applications/Xcode.app
+        run: |
+          echo "Installed Xcodes:"
+          ls -d /Applications/Xcode*.app
+          if [ -d /Applications/Xcode_27.2.app ]; then
+            sudo xcode-select -switch /Applications/Xcode_27.2.app
+          elif [ -d /Applications/Xcode.app ]; then
+            sudo xcode-select -switch /Applications/Xcode.app
+          fi
+          xcode-select -p
+          xcodebuild -version
 
       - name: Finish submodules and Git LFS
         run: |
