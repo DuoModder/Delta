@@ -139,6 +139,8 @@
 	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
+	<key>CFBundleDisplayName</key>
+	<string>Delta Steam</string>
 	<key>CFBundleName</key>
 	<string>$(PRODUCT_NAME)</string>
 	<key>CFBundlePackageType</key>
@@ -209,6 +211,8 @@
 	<array>
 		<string>_altserver._tcp</string>
 	</array>
+	<key>NSBluetoothAlwaysUsageDescription</key>
+	<string>Delta uses Bluetooth to read the Steam Controller.</string>
 	<key>NSLocalNetworkUsageDescription</key>
 	<string>Delta uses the local network to communicate with AltServer, enable JIT, and connect to Epilogue Operator devices.</string>
 	<key>NSMicrophoneUsageDescription</key>

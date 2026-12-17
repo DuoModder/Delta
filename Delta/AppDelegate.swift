@@ -16,8 +16,8 @@ import ShowTouches
 
 private extension CFNotificationName
 {
-    static let altstoreRequestAppState: CFNotificationName = CFNotificationName("com.altstore.RequestAppState.com.rileytestut.Delta" as CFString)
-    static let altstoreAppIsRunning: CFNotificationName = CFNotificationName("com.altstore.AppState.Running.com.rileytestut.Delta" as CFString)
+    static let altstoreRequestAppState: CFNotificationName = CFNotificationName("com.altstore.RequestAppState.com.duomodder.Delta" as CFString)
+    static let altstoreAppIsRunning: CFNotificationName = CFNotificationName("com.altstore.AppState.Running.com.duomodder.Delta" as CFString)
 }
 
 private let ReceivedApplicationState: @convention(c) (CFNotificationCenter?, UnsafeMutableRawPointer?, CFNotificationName?, UnsafeRawPointer?, CFDictionary?) -> Void =
@@ -44,6 +44,8 @@ class AppDelegate: UIResponder, UIApplicationDelegate
         
         // Controllers
         ExternalGameControllerManager.shared.startMonitoring()
+        // The 2026 Steam Controller is a keyboard until this driver claims it, so start immediately.
+        SteamControllerSession.shared.start()
         
         // Audio
         if #available(iOS 27, *)
@@ -106,6 +108,8 @@ class AppDelegate: UIResponder, UIApplicationDelegate
     func applicationDidBecomeActive(_ application: UIApplication)
     {
         // Restart any tasks that were paused (or not yet started) while the application was inactive. If the application was previously in the background, optionally refresh the user interface.
+        // Bluetooth writes pause while iOS suspends the app, and the pad returns to keyboard mode if they stop. Start again so those writes resume.
+        SteamControllerSession.shared.start()
     }
 
     func applicationWillTerminate(_ application: UIApplication)

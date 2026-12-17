@@ -1,6 +1,7 @@
 [submodule "Cores/DeltaCore"]
 	path = Cores/DeltaCore
-	url = git@github.com:rileytestut/DeltaCore.git
+	url = https://github.com/DuoModder/DeltaCore.git
+	branch = steam-controller
 [submodule "Cores/SNESDeltaCore"]
 	path = Cores/SNESDeltaCore
 	url = git@github.com:rileytestut/SNESDeltaCore.git
