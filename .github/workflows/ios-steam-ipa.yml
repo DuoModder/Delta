@@ -23,7 +23,7 @@ jobs:
     timeout-minutes: 180
     steps:
       - name: Use HTTPS for GitHub submodules
-        run: git config --global url.https://github.com/.insteadOf git@github.com:
+        run: 'git config --global url.https://github.com/.insteadOf git@github.com:'
 
       - uses: actions/checkout@v4
         with:
